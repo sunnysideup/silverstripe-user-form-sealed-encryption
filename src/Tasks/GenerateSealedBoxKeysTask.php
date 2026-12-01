@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\UserFormSealedEncryption\Tasks;
 
+use Throwable;
 use SilverStripe\Control\Director;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\PolyExecution\PolyOutput;
@@ -88,8 +89,8 @@ final class GenerateSealedBoxKeysTask extends BuildTask
         // --- Generate the keypair --------------------------------------
         try {
             $keys = SealedBox::generate_keypair();
-        } catch (\Throwable $e) {
-            $output->writeln('<error>Key generation failed: ' . $e->getMessage() . '</error>');
+        } catch (Throwable $throwable) {
+            $output->writeln('<error>Key generation failed: ' . $throwable->getMessage() . '</error>');
             return Command::FAILURE;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sunnysideup\UserFormSealedEncryption\Api;
 
+use SodiumException;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -66,7 +67,7 @@ use RuntimeException;
 final class SealedBox
 {
     /** Base64 variant used for every key and ciphertext this class emits. */
-    private const B64_VARIANT = SODIUM_BASE64_VARIANT_ORIGINAL;
+    private const int B64_VARIANT = SODIUM_BASE64_VARIANT_ORIGINAL;
 
     /**
      * Plaintext is padded up to the next multiple of this many bytes.
@@ -74,10 +75,10 @@ final class SealedBox
      * so they cannot be told apart by size. 256 comfortably covers emails,
      * phone numbers, names and yes/no fields in a single block.
      */
-    private const PAD_BLOCK = 256;
+    private const int PAD_BLOCK = 256;
 
     /** Bytes used for the length prefix (big-endian uint32 => up to 4 GB). */
-    private const LENGTH_PREFIX_BYTES = 4;
+    private const int LENGTH_PREFIX_BYTES = 4;
 
     // -------------------------------------------------------------------
     // 1. KEY GENERATION  (run ONCE, OFF the server)
@@ -238,8 +239,8 @@ final class SealedBox
     {
         try {
             $raw = sodium_base642bin($keyB64, self::B64_VARIANT);
-        } catch (\SodiumException $e) {
-            throw new InvalidArgumentException("The {$label} key is not valid base64.", 0, $e);
+        } catch (SodiumException $sodiumException) {
+            throw new InvalidArgumentException("The {$label} key is not valid base64.", 0, $sodiumException);
         }
 
         if (strlen($raw) !== $expectedBytes) {

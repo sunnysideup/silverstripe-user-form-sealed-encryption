@@ -4,7 +4,6 @@ namespace Sunnysideup\UserFormSealedEncryption\Extensions;
 
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Extension;
-use SilverStripe\Forms\FormField;
 use SilverStripe\UserForms\Model\EditableFormField;
 use SilverStripe\UserForms\Model\Submission\SubmittedFormField;
 use Sunnysideup\UserFormSealedEncryption\Api\SealedBox;
@@ -53,7 +52,7 @@ class SubmittedFormFieldExtension extends Extension
          * @var SubmittedFormField $submittedFormField
          */
         $submittedFormField = $this->getOwner();
-        $fieldClass = get_class($submittedFormField);
+        $fieldClass = $submittedFormField::class;
         if (in_array($fieldClass, $owner->config()->get('field_types_not_to_encrypt'))) {
             return;
         }

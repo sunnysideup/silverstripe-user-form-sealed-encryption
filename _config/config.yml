@@ -16,3 +16,6 @@ DNADesign\ElementalUserForms\Model\ElementForm:
 SilverStripe\Control\Director:
   rules:
     'admin/sealed-box-decryptor': 'Sunnysideup\UserFormSealedEncryption\Control\DecryptorDownloadController'
+SilverStripe\UserForms\Control\UserDefinedFormController:
+  extensions:
+    - Sunnysideup\UserFormSealedEncryption\Extensions\UserFormControllerPdfExtension

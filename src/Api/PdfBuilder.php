@@ -19,7 +19,7 @@ use SilverStripe\Model\ArrayData;
  */
 final class PdfBuilder
 {
-    private const TEMPLATE = 'Sunnysideup\\UserFormSealedEncryption\\Pdf\\SubmittedFormPdf';
+    private const string TEMPLATE = 'Sunnysideup\\UserFormSealedEncryption\\Pdf\\SubmittedFormPdf';
 
     /**
      * @param string        $title          Heading of the document.

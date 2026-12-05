@@ -7,7 +7,6 @@ use SilverStripe\Control\Email\Email;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Extension;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\i18n\i18n;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\UserForms\Control\UserDefinedFormController;
 use SilverStripe\UserForms\Model\Recipient\EmailRecipient;
@@ -66,9 +65,9 @@ class UserFormControllerPdfExtension extends Extension
                 $ownerPassword,
                 (array) $this->getOwner()->config()->get('pdf_permissions')
             );
-        } catch (Throwable $e) {
+        } catch (Throwable $throwable) {
             // fail closed: the data must not end up unprotected in the email
-            Injector::inst()->get(LoggerInterface::class)->error($e);
+            Injector::inst()->get(LoggerInterface::class)->error($throwable);
             $this->hideFormData($email, $emailData);
 
             return;

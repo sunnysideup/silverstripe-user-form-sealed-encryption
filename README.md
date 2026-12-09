@@ -73,6 +73,27 @@ SilverStripe\UserForms\Control\UserDefinedFormController:
 The PDF template (`Pdf/SubmittedFormPdf.ss`, override it in your theme) has `$Title` (form title), `$Date`,
 `$FormLink` (absolute URL of the form page, can be empty) and `$Fields`.
 
+#### previewing the PDF in the CMS
+
+No setup needed (no password or key either). Every form (page or block) has a "PDF preview" list of links
+on its Recipients tab, and anyone with CMS access can go to `/admin/pdf-preview` directly:
+
+| link | shows |
+| --- | --- |
+| `/admin/pdf-preview` | the latest submission with readable answers, else the form of the latest submission with sample answers |
+| `?submission=12` | the PDF of that submission |
+| `?form=3&formclass=Some\Form\Class` | the latest readable submission of that form, else sample answers (the ID alone can match two kinds of form) |
+| `?sample=1` | sample answers only |
+| `?html=1` | the HTML in the browser (quick, but dompdf renders slightly differently) |
+| `?download=1` | download instead of showing in the browser |
+| `?repeat=3` | repeats the answers, to check a header / footer on later pages |
+
+The questions are always the real ones. Answers that are sealed (encrypted) can not be read by the server,
+so a sample answer is made up from the type of the question.
+The preview is made by `PdfBuilder` (the same template, fonts and dompdf options as the emailed PDF,
+just without the password), so what you see is what recipients get.
+The route can be moved by changing the `Director` rule and `PdfPreviewController.url_segment`.
+
 Note: the encryption used by dompdf is RC4, which is dated.
 It stops casual access (e.g. someone reading the email on the wire or in a mailbox) but should not be
 considered as strong as the sealed box encryption used for the database.

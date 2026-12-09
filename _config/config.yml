@@ -10,12 +10,15 @@ Before:
 SilverStripe\UserForms\Model\UserDefinedForm:
   extensions:
     - Sunnysideup\UserFormSealedEncryption\Extensions\UserFormCmsExtension
+    - Sunnysideup\UserFormSealedEncryption\Extensions\PdfPreviewFormExtension
 DNADesign\ElementalUserForms\Model\ElementForm:
   extensions:
     - Sunnysideup\UserFormSealedEncryption\Extensions\UserFormCmsExtension
+    - Sunnysideup\UserFormSealedEncryption\Extensions\PdfPreviewFormExtension
 SilverStripe\Control\Director:
   rules:
     'admin/sealed-box-decryptor': 'Sunnysideup\UserFormSealedEncryption\Control\DecryptorDownloadController'
+    'admin/pdf-preview': 'Sunnysideup\UserFormSealedEncryption\Control\PdfPreviewController'
 SilverStripe\UserForms\Control\UserDefinedFormController:
   extensions:
     - Sunnysideup\UserFormSealedEncryption\Extensions\UserFormControllerPdfExtension

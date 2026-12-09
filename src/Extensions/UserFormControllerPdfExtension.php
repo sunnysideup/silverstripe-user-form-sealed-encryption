@@ -49,7 +49,6 @@ class UserFormControllerPdfExtension extends Extension
 
         $submittedForm = $emailData['SubmittedForm'] ?? null;
         $parent = $submittedForm?->Parent();
-        $title = $parent && $parent->exists() && $parent->Title ? (string) $parent->Title : 'Form submission';
         $submissionID = $submittedForm ? (int) $submittedForm->ID : 0;
 
         // never fall back to the user password: it would give the reader owner rights
@@ -58,13 +57,13 @@ class UserFormControllerPdfExtension extends Extension
 
         try {
             $pdf = PdfBuilder::build(
-                $title,
+                PdfBuilder::title_for_form($parent),
                 DBDatetime::now()->Nice(),
                 $emailData['Fields'],
                 $userPassword,
                 $ownerPassword,
                 (array) $this->getOwner()->config()->get('pdf_permissions'),
-                $parent && $parent->hasMethod('AbsoluteLink') ? (string) $parent->AbsoluteLink() : ''
+                PdfBuilder::link_for_form($parent)
             );
         } catch (Throwable $throwable) {
             // fail closed: the data must not end up unprotected in the email

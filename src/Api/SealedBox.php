@@ -185,6 +185,19 @@ final class SealedBox
         return $plaintext;
     }
 
+    /**
+     * Does this stored value look like the output of encrypt()?
+     * Ciphertext is base64 and never shorter than one padding block plus the sealed box overhead.
+     * A heuristic: good enough to tell stored answers apart, it does not prove the value can be decrypted.
+     */
+    public static function looks_sealed(string $value): bool
+    {
+        $minimumBytes = self::PAD_BLOCK + SODIUM_CRYPTO_BOX_SEALBYTES;
+
+        return strlen($value) >= (int) (4 * ceil($minimumBytes / 3))
+            && preg_match('~^[A-Za-z0-9+/]+={0,2}$~', $value) === 1;
+    }
+
     // -------------------------------------------------------------------
     // Padding helpers (length hiding)
     // -------------------------------------------------------------------

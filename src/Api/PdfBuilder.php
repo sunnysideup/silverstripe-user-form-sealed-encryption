@@ -9,6 +9,7 @@ use Dompdf\Options;
 use RuntimeException;
 use SilverStripe\Model\List\SS_List;
 use SilverStripe\Model\ArrayData;
+use SilverStripe\ORM\DataObject;
 
 /**
  * Renders submitted form fields into a password protected PDF.
@@ -45,23 +46,7 @@ final class PdfBuilder
             throw new RuntimeException('A PDF password is required.');
         }
 
-        $html = ArrayData::create([
-            'Title' => $title,
-            'Date' => $date,
-            'Fields' => $fields,
-            'FormLink' => $formLink,
-        ])->renderWith(self::TEMPLATE);
-
-        $options = new Options();
-        $options->setIsRemoteEnabled(false);
-        $options->setIsPhpEnabled(false);
-        $options->setDefaultFont('DejaVu Sans');
-
-        $dompdf = new Dompdf($options);
-        $dompdf->loadHtml((string) $html, 'UTF-8');
-        $dompdf->setPaper('A4');
-        $dompdf->render();
-
+        $dompdf = self::render_pdf(self::render_html($title, $date, $fields, $formLink));
         $dompdf->getCanvas()->get_cpdf()->setEncryption($userPassword, $ownerPassword, $permissions);
 
         $output = $dompdf->output();
@@ -70,5 +55,69 @@ final class PdfBuilder
         }
 
         return $output;
+    }
+
+    /**
+     * The same PDF as build(), but without password protection. For previews in the CMS only,
+     * never for sending out.
+     *
+     * @throws RuntimeException If rendering fails.
+     */
+    public static function build_unprotected(
+        string $title,
+        string $date,
+        SS_List $fields,
+        string $formLink = ''
+    ): string {
+        $output = self::render_pdf(self::render_html($title, $date, $fields, $formLink))->output();
+        if (!is_string($output) || $output === '') {
+            throw new RuntimeException('The PDF could not be generated.');
+        }
+
+        return $output;
+    }
+
+    /**
+     * The HTML that is turned into the PDF (the SubmittedFormPdf template).
+     */
+    public static function render_html(string $title, string $date, SS_List $fields, string $formLink = ''): string
+    {
+        return (string) ArrayData::create([
+            'Title' => $title,
+            'Date' => $date,
+            'Fields' => $fields,
+            'FormLink' => $formLink,
+        ])->renderWith(self::TEMPLATE);
+    }
+
+    /**
+     * Heading of the PDF for a form (page or block), with a fallback.
+     */
+    public static function title_for_form(?DataObject $form): string
+    {
+        return $form && $form->exists() && $form->Title ? (string) $form->Title : 'Form submission';
+    }
+
+    /**
+     * Absolute URL of the page of a form, empty if it has none.
+     */
+    public static function link_for_form(?DataObject $form): string
+    {
+        return $form && $form->hasMethod('AbsoluteLink') ? (string) $form->AbsoluteLink() : '';
+    }
+
+    private static function render_pdf(string $html): Dompdf
+    {
+        $options = new Options();
+        $options->setIsRemoteEnabled(false);
+        $options->setIsPhpEnabled(false);
+        $options->setDefaultFont('DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4');
+        $dompdf->render();
+
+        return $dompdf;
     }
 }

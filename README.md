@@ -70,6 +70,9 @@ SilverStripe\UserForms\Control\UserDefinedFormController:
   pdf_permissions: [print, copy]
 ```
 
+The PDF template (`Pdf/SubmittedFormPdf.ss`, override it in your theme) has `$Title` (form title), `$Date`,
+`$FormLink` (absolute URL of the form page, can be empty) and `$Fields`.
+
 Note: the encryption used by dompdf is RC4, which is dated.
 It stops casual access (e.g. someone reading the email on the wire or in a mailbox) but should not be
 considered as strong as the sealed box encryption used for the database.

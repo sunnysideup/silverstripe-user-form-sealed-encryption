@@ -28,6 +28,7 @@ final class PdfBuilder
      * @param string        $userPassword   Needed to open the PDF.
      * @param string        $ownerPassword  Needed to change the protection.
      * @param array<string> $permissions    Allowed actions: print, copy, modify, add.
+     * @param string        $formLink       Optional absolute URL of the form, available in the template as $FormLink.
      *
      * @throws RuntimeException If no password is provided or rendering fails.
      */
@@ -37,7 +38,8 @@ final class PdfBuilder
         SS_List $fields,
         string $userPassword,
         string $ownerPassword,
-        array $permissions = ['print', 'copy']
+        array $permissions = ['print', 'copy'],
+        string $formLink = ''
     ): string {
         if ($userPassword === '') {
             throw new RuntimeException('A PDF password is required.');
@@ -47,6 +49,7 @@ final class PdfBuilder
             'Title' => $title,
             'Date' => $date,
             'Fields' => $fields,
+            'FormLink' => $formLink,
         ])->renderWith(self::TEMPLATE);
 
         $options = new Options();

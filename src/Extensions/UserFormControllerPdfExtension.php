@@ -63,7 +63,8 @@ class UserFormControllerPdfExtension extends Extension
                 $emailData['Fields'],
                 $userPassword,
                 $ownerPassword,
-                (array) $this->getOwner()->config()->get('pdf_permissions')
+                (array) $this->getOwner()->config()->get('pdf_permissions'),
+                $parent && $parent->hasMethod('AbsoluteLink') ? (string) $parent->AbsoluteLink() : ''
             );
         } catch (Throwable $throwable) {
             // fail closed: the data must not end up unprotected in the email
